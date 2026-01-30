@@ -1,57 +1,65 @@
-# Water Tank Level Indicator with Pump Control 💦
+# Tank level controller
 
-An automated system using an ESP32 microcontroller to monitor the water level in a tank and control a pump to maintain the water supply, accessible via a local Wi-Fi web interface.
+Keeps a tank filled on its own, with a float switch as a second opinion before anything overflows.
 
-## Overview
+**[Try it in your browser](https://nodenexus.github.io/Water-Tank-Level-Indicator/)**
 
-This project provides reliable monitoring and autonomous control of a water pump. It uses an **Ultrasonic Sensor** for continuous level measurement and a **Float Sensor** as a crucial safety backup to prevent overflow. Users can monitor the water level and switch between automatic and manual pump control modes via a local web page.
+[![Tank level controller, shown in its browser demo](https://nodenexus.github.io/Water-Tank-Level-Indicator/preview.png)](https://nodenexus.github.io/Water-Tank-Level-Indicator/)
 
-## Features
+## What it does
 
-* **Dual-Sensor Monitoring:** Combines an Ultrasonic sensor for percentage-based level tracking and a Float sensor for failsafe high-level detection.
-* **Automatic Pumping:** Automatically starts the pump when the water level drops below a set **start threshold** (e.g., 20%) and stops it when it reaches the **stop threshold** (e.g., 95%).
-* **Failsafe:** The Float sensor overrides the ultrasonic readings and turns the pump off immediately if the tank is full, ensuring no overflow.
-* **Web Interface:** Real-time visual gauge of the water level and status display via a local Wi-Fi web server.
-* **Manual Override:** Ability to temporarily disable auto-mode and control the pump manually.
+- Starts the pump at 20% and stops it at 95%.
+- Stops at once when the float switch says full, whatever the ultrasonic sensor thinks.
+- Stops after 20 minutes without filling, and stays off until someone has looked at it.
+- Has a manual mode in which all the safety stops still work.
 
-## Hardware Requirements
+## Parts
 
-| Component | Quantity | Notes |
-| :--- | :--- | :--- |
-| **ESP32** or **ESP8266** | 1 | Microcontroller with built-in Wi-Fi. |
-| **HC-SR04 Ultrasonic Sensor** | 1 | Used for distance/level measurement. |
-| **Float Sensor** | 1 | Placed at the desired "Full" level. |
-| **1-Channel Relay Module** | 1 | To control the AC/DC water pump. |
-| **Water Pump** | 1 | The device being controlled. |
-| **Jumper Wires** | Various | |
+- ESP32 dev board
+- HC-SR04 ultrasonic sensor
+- 1 kΩ and 2 kΩ resistor
+- Float switch
+- Relay board and pump
 
-## Wiring Diagram
+## Wiring
 
-1.  **Ultrasonic Sensor (HC-SR04):**
-    * **VCC** $\rightarrow$ **ESP32 5V**
-    * **GND** $\rightarrow$ **ESP32 GND**
-    * **Trig** $\rightarrow$ **ESP32 GPIO 5**
-    * **Echo** $\rightarrow$ **ESP32 GPIO 18**
+| Part | Pin | Board | Note |
+|---|---|---|---|
+| HC-SR04 | TRIG | GPIO5 |  |
+| HC-SR04 | ECHO | GPIO18 | through a 1 kΩ / 2 kΩ divider, the sensor answers at 5 V |
+| Float switch | one wire | GPIO19 | the other wire to GND, closed when the tank is full |
+| Pump relay | IN | GPIO27 |  |
 
-2.  **Float Sensor:**
-    * **VCC** $\rightarrow$ **ESP32 3.3V** (or VCC)
-    * **GND** $\rightarrow$ Not needed if using internal pull-up/grounding
-    * **Signal** $\rightarrow$ **ESP32 GPIO 19** (Configured as `INPUT_PULLUP` in code)
-    *(Note: Connect the signal pin to GND when the water level is high/full to trigger the safety stop.)*
+HC-SR04 and relay to 5 V, all grounds together.
 
-3.  **Pump Relay Module:**
-    * **VCC** $\rightarrow$ **ESP32 5V**
-    * **GND** $\rightarrow$ **ESP32 GND**
-    * **IN** $\rightarrow$ **ESP32 GPIO 27** (`PUMP_RELAY_PIN` in code)
-    * **Pump Control:** Connect the pump power line through the relay's **COM** and **NO** (Normally Open) terminals.
+## Build it
 
-## Software Setup and Installation
+1. Measure from the sensor to the water, empty and full, and set `EMPTY_CM` and `FULL_CM`.
+2. Next to `WaterTankLevelIndicator.ino`, copy `secrets.example.h` to `secrets.h` and put your Wi-Fi name and password in it. Git ignores that file.
+3. Open `WaterTankLevelIndicator.ino` in the Arduino IDE, choose the board **ESP32 Dev Module** and upload.
+4. Open the Serial Monitor at 115200 baud. It prints the address to open on your phone.
 
-1.  **Arduino IDE:** Ensure you have the ESP32/ESP8266 boards installed.
-2.  **Libraries:** `WiFi.h` and `WebServer.h` (Standard ESP core libraries).
-3.  **Configuration:**
-    * Update the `ssid` and `password` variables for your local Wi-Fi network.
-    * **Crucially, set the `TANK_HEIGHT_CM`, `MAX_DISTANCE_CM`, and `MIN_DISTANCE_CM`** to match your specific tank dimensions and sensor placement for accurate percentage calculation.
-    * Adjust `AUTO_START_LEVEL` and `AUTO_STOP_LEVEL` as needed.
-4.  **Upload:** Upload the code to the ESP32.
-5.  **Access:** Check the Serial Monitor for the assigned **IP Address**. Open this IP in a web browser on your local network to view the water level and control the pump.
+Libraries, from the Arduino Library Manager: ArduinoJson 7.4.3.
+
+## Settings
+
+At the top of `WaterTankLevelIndicator.ino`:
+
+| Setting | Default | What it does |
+|---|---|---|
+| `EMPTY_CM`, `FULL_CM` | 95, 10 | Sensor to water, empty and full. |
+| `START_PCT`, `STOP_PCT` | 20, 95 | Levels that start and stop the pump. |
+| `MAX_RUN_MS` | 20 min | Set this a little longer than a normal fill. |
+
+## Tested
+
+The sketch compiles for the **ESP32 Dev Module** (esp32:esp32 4.0.0), and GitHub compiles it again on every push. The code was rewritten in December 2026 and has not run on a real board since. Check the wiring and try it without a load first.
+
+## Good to know
+
+- The relay output is active high.
+- Without a float switch, leave GPIO19 unconnected. The pump then relies on the ultrasonic sensor and the timer.
+
+## Licence
+
+[MIT](LICENSE)

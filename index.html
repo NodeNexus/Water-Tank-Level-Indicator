@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tank level controller by Vaishnav Balpande</title>
+<meta name="description" content="Keeps a tank filled on its own, with a float switch as a second opinion before anything overflows.">
+<link rel="canonical" href="https://nodenexus.github.io/Water-Tank-Level-Indicator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tank level controller by Vaishnav Balpande">
+<meta property="og:description" content="Keeps a tank filled on its own, with a float switch as a second opinion before anything overflows.">
+<meta property="og:url" content="https://nodenexus.github.io/Water-Tank-Level-Indicator/">
+<meta property="og:image" content="https://nodenexus.github.io/Water-Tank-Level-Indicator/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..600&amp;family=Google+Sans+Code:wght@400&amp;display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top wrap">
+<a class="me" href="https://projectsbyvaish.onrender.com"><img src="favicon.svg" alt="" width="34" height="34"><span>Vaishnav Balpande</span></a>
+<nav aria-label="Main"><a class="pill" href="../NodeNexus/">All projects</a><a class="pill dark" href="https://github.com/NodeNexus/Water-Tank-Level-Indicator">GitHub</a></nav>
+</header>
+<main id="main">
+<div class="hero wrap"><h1>Tank level controller</h1><p class="lead">Keeps a tank filled on its own, with a float switch as a second opinion before anything overflows.</p><div class="actions"><a class="pill dark" href="https://github.com/NodeNexus/Water-Tank-Level-Indicator">See the code</a><a class="pill" href="#build">Build it yourself</a></div></div>
+<section class="demo wrap" id="demo" aria-label="Demo">
+<div class="scene"><div class="device"><p class="address"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.5 6.4a8 8 0 0 1 11 0M4.8 9a4.8 4.8 0 0 1 6.4 0"/><circle cx="8" cy="11.8" r="1.1" fill="currentColor"/></svg><span>192.168.1.42</span></p><iframe src="device.html" title="The page this board serves"></iframe></div></div>
+<div class="world"><h2>Try it here</h2><p class="about">On the left is the page the board really serves. The board, its sensors and the world around it are simulated.</p><div id="controls"></div><div id="outputs"></div><footer><p class="about">Time runs 60 times faster here. Take away the water supply and the pump gives up after 20 minutes.</p><button class="pill" id="pause" type="button">Pause</button></footer></div>
+</section>
+<section class="part wrap">
+<div class="side"><h2>What it does</h2></div>
+<div><ul class="lines"><li>Starts the pump at 20% and stops it at 95%.</li><li>Stops at once when the float switch says full, whatever the ultrasonic sensor thinks.</li><li>Stops after 20 minutes without filling, and stays off until someone has looked at it.</li><li>Has a manual mode in which all the safety stops still work.</li></ul></div>
+</section>
+<section class="part wrap">
+<div class="side"><h2>Wiring</h2><div><h3>You need</h3><ul><li>ESP32 dev board</li><li>HC-SR04 ultrasonic sensor</li><li>1 kΩ and 2 kΩ resistor</li><li>Float switch</li><li>Relay board and pump</li></ul></div></div>
+<div><div class="panel"><table class="wiring"><thead><tr><th scope="col">Part</th><th scope="col">Pin</th><th aria-hidden="true"></th><th scope="col" class="edge">ESP32</th></tr></thead><tbody><tr><th scope="rowgroup" class="partname" rowspan="2">HC-SR04</th><td class="pinname">TRIG</td><td class="wire" aria-hidden="true" style="--wire:#c8553d"></td><td class="edge">GPIO5</td></tr><tr><td class="pinname">ECHO<small>through a 1 kΩ / 2 kΩ divider, the sensor answers at 5 V</small></td><td class="wire" aria-hidden="true" style="--wire:#d39a2c"></td><td class="edge">GPIO18</td></tr><tr class="group"><th scope="rowgroup" class="partname" rowspan="1">Float switch</th><td class="pinname">one wire<small>the other wire to GND, closed when the tank is full</small></td><td class="wire" aria-hidden="true" style="--wire:#4f8a5b"></td><td class="edge">GPIO19</td></tr><tr class="group"><th scope="rowgroup" class="partname" rowspan="1">Pump relay</th><td class="pinname">IN</td><td class="wire" aria-hidden="true" style="--wire:#4877a8"></td><td class="edge">GPIO27</td></tr></tbody></table></div><div class="text" style="margin-top:28px"><p>HC-SR04 and relay to 5 V, all grounds together.</p></div></div>
+</section>
+<section class="part wrap" id="build">
+<div class="side"><h2>Build it</h2><div><h3>Libraries</h3><ul><li>ArduinoJson 7.4.3</li></ul></div></div>
+<div><ol class="steps"><li><div>Measure from the sensor to the water, empty and full, and set <code>EMPTY_CM</code> and <code>FULL_CM</code>.</div></li><li><div>Next to <code>WaterTankLevelIndicator.ino</code>, copy <code>secrets.example.h</code> to <code>secrets.h</code> and put your Wi-Fi name and password in it. Git ignores that file.</div></li><li><div>Open <code>WaterTankLevelIndicator.ino</code> in the Arduino IDE, choose the board <strong>ESP32 Dev Module</strong> and upload.</div></li><li><div>Open the Serial Monitor at 115200 baud. It prints the address to open on your phone.</div></li></ol></div>
+</section>
+<section class="part wrap">
+<div class="side"><h2>Settings</h2></div>
+<div><div class="panel"><table class="data" role="table"><thead><tr role="row"><th scope="col" role="columnheader">Setting</th><th scope="col" role="columnheader">Default</th><th scope="col" role="columnheader">What it does</th></tr></thead><tbody><tr role="row"><td role="cell"><code>EMPTY_CM</code><br><code>FULL_CM</code></td><td role="cell">95, 10</td><td role="cell">Sensor to water, empty and full.</td></tr><tr role="row"><td role="cell"><code>START_PCT</code><br><code>STOP_PCT</code></td><td role="cell">20, 95</td><td role="cell">Levels that start and stop the pump.</td></tr><tr role="row"><td role="cell"><code>MAX_RUN_MS</code></td><td role="cell">20 min</td><td role="cell">Set this a little longer than a normal fill.</td></tr></tbody></table></div></div>
+</section>
+<section class="part wrap">
+<div class="side"><h2>Good to know</h2></div>
+<div><ul class="lines"><li>The relay output is active high.</li><li>Without a float switch, leave GPIO19 unconnected. The pump then relies on the ultrasonic sensor and the timer.</li></ul></div>
+</section>
+<section class="part wrap">
+<div class="side"><h2>Tested</h2></div>
+<div><div class="text"><p>The sketch compiles for the <strong>ESP32 Dev Module</strong> (esp32:esp32 4.0.0), and GitHub compiles it again on every push. The code was rewritten in December 2026 and has not run on a real board since. Check the wiring and try it without a load first.</p></div></div>
+</section>
+</main>
+<footer class="end wrap">
+<a class="next" href="../Smart-Plant-Monitoring-System-/"><span>Next project</span><b>Smart plant monitor</b></a>
+<p class="base"><a href="https://projectsbyvaish.onrender.com">Portfolio</a><a href="../NodeNexus/">All projects</a><a href="https://github.com/NodeNexus">GitHub</a></p>
+</footer>
+<script>if (new URLSearchParams(location.search).has('shot')) document.documentElement.classList.add('shot');</script>
+<script type="module">import sim from './sims/level.js'; import { run } from './kit.js'; run(sim);</script>
+</body>
+</html>
